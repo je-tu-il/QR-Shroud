@@ -3,11 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>QR-Shroud - Cryptographie Visuelle par Superposition de QR Codes</title>
+  <title>QR-Shroud — Cryptographie Visuelle par Superposition de QR Codes</title>
   <meta name="description" content="QR-Shroud - Cryptographie Visuelle par Superposition de QR Codes — Application interactive et démonstration en ligne.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="fonts/fonts.css">
-<link rel="icon" type="image/png" href="./app-icon.png">
+  <link rel="icon" type="image/png" href="./app-icon.png">
 </head>
 <body>
   <div class="app-container">
@@ -15,11 +18,11 @@
     <header class="app-header">
       <div class="header-content">
         <div class="logo-area">
-          <div class="logo-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="3" width="7" height="7"></rect>
-              <rect x="14" y="3" width="7" height="7"></rect>
-              <rect x="3" y="14" width="7" height="7"></rect>
+          <div class="logo-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
               <rect x="14" y="14" width="3" height="3"></rect>
               <rect x="18" y="18" width="3" height="3"></rect>
               <path d="M7 7h.01M18 7h.01M7 18h.01"></path>
@@ -27,118 +30,174 @@
           </div>
           <div>
             <h1>QR-Shroud</h1>
-            <p class="subtitle">Cryptographie visuelle : superposez deux QR codes pour révéler votre secret</p>
+            <p class="subtitle">Cryptographie visuelle : divisez et superposez vos QR codes pour révéler votre secret</p>
           </div>
+        </div>
+        <div class="header-badges" aria-label="Garanties de sécurité">
+          <span class="badge">
+            <span class="badge-dot" aria-hidden="true"></span>
+            100% Client-Side
+          </span>
+          <span class="badge">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            XOR One-Time Pad
+          </span>
         </div>
       </div>
     </header>
 
     <!-- Stepper Navigation (3 Simple Steps) -->
-    <nav class="stepper-nav" aria-label="Étapes">
+    <nav class="stepper-nav" aria-label="Étapes de création">
       <button type="button" class="step-indicator active" data-step="1" aria-current="step" disabled>
-        <span class="step-num">1</span>
+        <span class="step-num" aria-hidden="true">1</span>
         <span class="step-info">
           <span class="step-title">Secret</span>
-          <span class="step-desc">Image ou Texte</span>
+          <span class="step-desc">Texte &amp; Parts</span>
         </span>
       </button>
-      <div class="step-separator"></div>
+      <div class="step-separator" aria-hidden="true"></div>
       <button type="button" class="step-indicator" data-step="2" disabled>
-        <span class="step-num">2</span>
+        <span class="step-num" aria-hidden="true">2</span>
         <span class="step-info">
-          <span class="step-title">Détails & Contraste</span>
-          <span class="step-desc">Aperçu binaire</span>
+          <span class="step-title">Méthode</span>
+          <span class="step-desc">Scannable ou Calque</span>
         </span>
       </button>
-      <div class="step-separator"></div>
+      <div class="step-separator" aria-hidden="true"></div>
       <button type="button" class="step-indicator" data-step="3" disabled>
-        <span class="step-num">3</span>
+        <span class="step-num" aria-hidden="true">3</span>
         <span class="step-info">
-          <span class="step-title">Superposition & Export</span>
-          <span class="step-desc">Simulateur & Impression</span>
+          <span class="step-title">Superposition &amp; Export</span>
+          <span class="step-desc">Simulateur &amp; Impression</span>
         </span>
       </button>
     </nav>
 
     <!-- Main Content Area -->
     <main class="wizard-container">
-      
+
       <!-- ================= STEP 1: SOURCE INPUT & TARGET QR PREVIEW ================= -->
       <section class="wizard-step active" id="step-1">
         <div class="section-heading">
-          <h2>1. Saisissez votre texte secret</h2>
-          <p>Le texte est instantanément encodé dans un vrai QR code. Il sera ensuite découpé en plusieurs parts qui le masqueront totalement.</p>
+          <h2 id="step-1-heading">1. Saisissez votre texte secret</h2>
+          <p>Le texte est instantanément encodé dans un QR code normalisé, puis fragmenté en plusieurs parts qui le masquent totalement.</p>
         </div>
 
-        <div class="step-1-layout" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap:1.5rem; align-items:start;">
+        <div class="step-1-layout">
           <!-- Left: Input & Options -->
           <div class="text-input-card card">
-            <label for="secret-text-input" style="font-weight:700; color:var(--text-main); display:block; margin-bottom:0.4rem;">
+            <label for="secret-text-input" class="field-label">
               Votre texte ou message secret :
             </label>
             <textarea id="secret-text-input" rows="3" placeholder="Tapez votre message secret, code d'accès, mot de passe ou URL...">CONFIDENTIEL : Bravo, vous avez combiné les QR codes avec succès !</textarea>
+            <div class="textarea-meta">
+              <span>Encodage local sans transmission serveur</span>
+              <span id="secret-char-count">0 caractère</span>
+            </div>
+            <div class="inline-error" id="secret-error-msg" role="alert">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <span>Veuillez saisir un message secret avant de continuer.</span>
+            </div>
 
             <!-- Destination Format Selector -->
-            <div style="margin-top:1.25rem; border-top:1px solid var(--border-color); padding-top:1rem;">
-              <label style="font-weight:700; color:var(--text-main); display:block; margin-bottom:0.35rem;">
-                Format de destination au scan :
-              </label>
-              <div class="pill-group" id="destination-mode-pills">
+            <div class="field-group-divider">
+              <span class="field-label" id="dest-format-label">Format de destination au scan :</span>
+              <div class="pill-group" id="destination-mode-pills" role="group" aria-labelledby="dest-format-label">
                 <button type="button" class="pill-btn active" data-dest="web" id="btn-dest-web">
-                  🌐 Page Web
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                  </svg>
+                  Page Web
                 </button>
                 <button type="button" class="pill-btn" data-dest="text" id="btn-dest-text">
-                  📝 Texte Brut
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                  </svg>
+                  Texte Brut
                 </button>
               </div>
             </div>
 
             <!-- Shares Count Selector -->
-            <div style="margin-top:1.25rem; border-top:1px solid var(--border-color); padding-top:1rem;">
-              <label style="font-weight:700; color:var(--text-main); display:block; margin-bottom:0.25rem;">
-                Nombre de QR codes requis pour reformer le secret :
-              </label>
-              <div class="pill-group" id="shares-count-pills">
+            <div class="field-group-divider">
+              <span class="field-label" id="shares-count-label">Nombre de QR codes requis pour reformer le secret :</span>
+              <div class="pill-group" id="shares-count-pills" role="group" aria-labelledby="shares-count-label">
                 <button type="button" class="pill-btn" data-shares="2">2 QR Codes</button>
                 <button type="button" class="pill-btn" data-shares="3">3 QR Codes</button>
                 <button type="button" class="pill-btn active" data-shares="4">
-                  ★ 4 QR Codes (Recommandé)
+                  4 QR Codes
+                  <span class="pill-badge">Recommandé</span>
                 </button>
                 <button type="button" class="pill-btn" data-shares="custom" id="btn-shares-custom">
-                  ⚙️ Personnalisé
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="4" y1="21" x2="4" y2="14"></line>
+                    <line x1="4" y1="10" x2="4" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12" y2="3"></line>
+                    <line x1="20" y1="21" x2="20" y2="16"></line>
+                    <line x1="20" y1="12" x2="20" y2="3"></line>
+                    <line x1="1" y1="14" x2="7" y2="14"></line>
+                    <line x1="9" y1="8" x2="15" y2="8"></line>
+                    <line x1="17" y1="16" x2="23" y2="16"></line>
+                  </svg>
+                  Personnalisé
                 </button>
               </div>
 
               <!-- Custom Shares Count Input Box -->
-              <div id="custom-shares-box" style="display:none; margin-top:0.6rem; align-items:center; gap:0.6rem; background:rgba(255,255,255,0.03); padding:0.5rem 0.75rem; border-radius:8px; border:1px solid var(--border-color);">
-                <label for="custom-shares-input" style="font-size:0.82rem; font-weight:600; color:var(--text-main);">
-                  Nombre de parts (2 à 20) :
-                </label>
-                <input type="number" id="custom-shares-input" min="2" max="20" value="5" style="width:65px; padding:0.35rem 0.5rem; background:rgba(0,0,0,0.3); border:1px solid var(--border-color); border-radius:6px; color:#38bdf8; font-size:0.95rem; font-weight:700; text-align:center;">
-                <span id="custom-shares-unit" style="font-size:0.8rem; color:var(--text-muted);">QR Codes</span>
+              <div id="custom-shares-box" class="custom-shares-box">
+                <label for="custom-shares-input">Nombre de parts (2 à 20) :</label>
+                <input type="number" id="custom-shares-input" min="2" max="20" value="5">
+                <span id="custom-shares-unit" class="custom-shares-unit">QR Codes</span>
               </div>
 
-              <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.4rem;">
-                Chaque QR code pris seul ne révèle rien. Dès qu'ils sont superposés, le vrai QR code réapparaît !
+              <p class="field-hint">
+                Chaque QR code pris seul ne révèle rien. Dès qu'ils sont combinés, le vrai QR code réapparaît.
               </p>
             </div>
           </div>
 
           <!-- Right: LIVE TARGET QR PREVIEW -->
-          <div class="card" id="target-qr-card" style="text-align:center; display:flex; flex-direction:column; align-items:center; gap:0.75rem;">
-            <h3 style="font-size:1.05rem; font-weight:700; color:var(--text-main);">Aperçu</h3>
+          <div class="card target-qr-card" id="target-qr-card">
+            <div class="target-qr-header">
+              <h3>Aperçu du QR cible</h3>
+              <span class="qr-status-pill">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                Scannable
+              </span>
+            </div>
 
-            <div style="background:#fff; padding:12px; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,0.3); display:inline-block; margin:0.5rem 0;">
-              <canvas id="target-qr-canvas" width="220" height="220" style="display:block; image-rendering:pixelated; width:220px; height:220px;"></canvas>
+            <div class="qr-frame">
+              <canvas id="target-qr-canvas" width="220" height="220" aria-label="Aperçu en direct du QR code cible"></canvas>
+            </div>
+
+            <div class="qr-meta-bar">
+              <span class="qr-meta-chip" id="qr-version-chip">Version —</span>
+              <span class="qr-meta-chip" id="qr-modules-chip">Matrice —</span>
+              <span class="qr-meta-chip">ECC M (15%)</span>
             </div>
           </div>
         </div>
 
-        <div class="step-actions" style="margin-top:1.5rem;">
+        <div class="step-actions">
           <div></div>
           <button type="button" class="btn btn-primary btn-next" id="btn-goto-step-2">
             Étape 2 : Réglages du découpage
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
           </button>
         </div>
       </section>
@@ -146,31 +205,51 @@
       <!-- ================= STEP 2: SUMMARY & DECOMPOSITION OPTIONS ================= -->
       <section class="wizard-step" id="step-2">
         <div class="section-heading">
-          <h2>2. Mode de superposition & Découpage</h2>
-          <p>Choisissez la méthode de découpage pour adapter vos QR codes à l'écran ou au papier calque.</p>
+          <h2 id="step-2-heading">2. Mode de superposition &amp; Découpage</h2>
+          <p>Choisissez la méthode de découpage pour adapter vos QR codes à une lecture sur smartphone ou à l'impression sur papier calque.</p>
         </div>
 
         <div class="card">
-          <div class="sim-toggle-buttons">
-            <button type="button" class="sim-mode-btn active" id="btn-step2-mode-scannable">
-              <strong>📱 Clés scannables</strong>
-              <span>Scannables individuellement par smartphone</span>
+          <div class="sim-toggle-buttons" role="radiogroup" aria-label="Méthode de découpage">
+            <button type="button" class="sim-mode-btn active" id="btn-step2-mode-scannable" aria-pressed="true">
+              <div class="mode-card-top">
+                <span class="mode-icon-box" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                    <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                  </svg>
+                </span>
+                <span class="mode-tag tag-recommended">Recommandé Mobile</span>
+              </div>
+              <strong>Clés scannables</strong>
+              <span class="mode-desc">Chaque part est un QR code normalisé, scannable individuellement par smartphone via le coffre-fort local.</span>
             </button>
-            <button type="button" class="sim-mode-btn" id="btn-step2-mode-or">
-              <strong>⬛ Calques physiques</strong>
-              <span>Pour papier calque transparent et rétroéclairage</span>
+
+            <button type="button" class="sim-mode-btn" id="btn-step2-mode-or" aria-pressed="false">
+              <div class="mode-card-top">
+                <span class="mode-icon-box" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                    <polyline points="2 17 12 22 22 17"></polyline>
+                    <polyline points="2 12 12 17 22 12"></polyline>
+                  </svg>
+                </span>
+                <span class="mode-tag">Optique / Calques</span>
+              </div>
+              <strong>Calques physiques</strong>
+              <span class="mode-desc">Modules répartis géométriquement pour papier calque transparent et rétroéclairage, avec simulateur interactif.</span>
             </button>
           </div>
         </div>
 
         <div class="step-actions">
           <button type="button" class="btn btn-secondary btn-prev" id="btn-back-to-step-1">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
             Retour
           </button>
           <button type="button" class="btn btn-accent btn-next" id="btn-goto-step-3">
             Générer et Tester la Superposition
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
           </button>
         </div>
       </section>
@@ -187,40 +266,79 @@
           <div class="simulator-header">
             <div>
               <h3>Simulateur de superposition interactif</h3>
-              <p>Faites glisser le calque à la souris ou au doigt pour tester l'alignement !</p>
+              <p>Faites glisser le calque à la souris ou au doigt pour tester l'alignement optique.</p>
             </div>
             <div class="sim-actions">
-              <button type="button" class="btn btn-sm btn-secondary" id="btn-sim-reset">Décaler</button>
-              <button type="button" class="btn btn-sm btn-primary" id="btn-sim-snap">Alignement parfait (100%)</button>
-              <button type="button" class="btn btn-sm btn-accent" id="btn-sim-animate">Animer la révélation ✨</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-sim-reset">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <polyline points="1 4 1 10 7 10"></polyline>
+                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                </svg>
+                Décaler
+              </button>
+              <button type="button" class="btn btn-sm btn-primary" id="btn-sim-snap">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="22" y1="12" x2="18" y2="12"></line>
+                  <line x1="6" y1="12" x2="2" y2="12"></line>
+                  <line x1="12" y1="6" x2="12" y2="2"></line>
+                  <line x1="12" y1="22" x2="12" y2="18"></line>
+                </svg>
+                Alignement parfait (100%)
+              </button>
+              <button type="button" class="btn btn-sm btn-accent" id="btn-sim-animate">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                Animer la révélation
+              </button>
             </div>
           </div>
 
           <div class="sim-body">
             <div class="sim-canvas-container" id="sim-canvas-container">
-              <canvas id="sim-canvas" width="600" height="600"></canvas>
+              <canvas id="sim-canvas" width="600" height="600" aria-label="Zone interactive de superposition des calques QR"></canvas>
               <div class="sim-overlay-hint" id="sim-drag-hint">
-                <span>✋ Glissez sur l'image pour tester le décalage</span>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <polyline points="5 9 2 12 5 15"></polyline>
+                  <polyline points="9 5 12 2 15 5"></polyline>
+                  <polyline points="15 19 12 22 9 19"></polyline>
+                  <polyline points="19 9 22 12 19 15"></polyline>
+                  <line x1="2" y1="12" x2="22" y2="12"></line>
+                  <line x1="12" y1="2" x2="12" y2="22"></line>
+                </svg>
+                <span>Glissez sur l'image pour tester le décalage</span>
               </div>
             </div>
 
             <div class="sim-controls">
+              <div class="sim-status-bar">
+                <span class="sim-status-badge" id="sim-status-badge">Calques décalés</span>
+                <span class="sim-coords" id="sim-coords">dx: +28px · dy: -24px</span>
+              </div>
+
               <!-- Live Scan Prompt -->
-              <div style="background:rgba(16, 185, 129, 0.12); border:1px solid rgba(16, 185, 129, 0.4); border-radius:12px; padding:1rem; display:flex; flex-direction:column; gap:0.4rem;">
-                <div style="display:flex; align-items:center; gap:8px; font-weight:700; color:#34d399; font-size:0.95rem;">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                  📱 Testez avec votre iPhone / Android en direct :
+              <div class="live-scan-card">
+                <div class="live-scan-title">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                  Testez avec votre iPhone / Android en direct
                 </div>
-                <p style="font-size:0.85rem; color:#cbd5e1; line-height:1.4;">
-                  Quand les calques sont alignés, pointez l'appareil photo de votre téléphone vers l'image ci-dessus. Il lit instantanément votre texte sans passer par aucun site web !
+                <p>
+                  Quand les calques sont alignés, pointez l'appareil photo de votre téléphone vers l'aperçu ci-contre : il décode instantanément votre message.
                 </p>
               </div>
 
               <div class="pedagogical-banner">
-                <div class="pedagogical-icon">💡</div>
+                <div class="pedagogical-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                  </svg>
+                </div>
                 <div class="pedagogical-text">
                   <strong>Comment ça fonctionne ?</strong>
-                  <span>Chaque part est recouverte d'une grille mathématique qui masque le secret. Dès que les parts sont exactement superposées, le motif QR code complet officiel se reconstitue au pixel près.</span>
+                  <span>Chaque part est recouverte d'une grille mathématique qui masque le secret. Dès que les parts sont exactement superposées, le motif QR code complet se reconstitue au pixel près.</span>
                 </div>
               </div>
             </div>
@@ -236,34 +354,36 @@
             <!-- Dynamically populated -->
           </div>
         </div>
+
         <!-- Export Toolbar -->
         <div class="export-card card">
           <div class="export-header">
             <h3>Téléchargement et Impression</h3>
-            <p>Exportez en haute définition ou imprimez directement avec repères de centrage.</p>
+            <p>Exportez les images en haute définition ou imprimez directement avec repères de centrage.</p>
           </div>
 
           <div class="export-buttons-grid">
             <button type="button" class="btn btn-accent btn-large" id="btn-download-zip">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
               Télécharger le Pack Complet (ZIP)
               <span class="btn-subtext">Contient tous les QR codes HD + le QR code cible révélé + le guide</span>
             </button>
 
             <button type="button" class="btn btn-primary btn-large" id="btn-print-dialog">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
               Imprimer les QR Codes
               <span class="btn-subtext">Mise en page optimisée avec croix de calage (+)</span>
             </button>
+          </div>
         </div>
 
         <div class="step-actions">
           <button type="button" class="btn btn-secondary btn-prev" id="btn-back-to-step-2">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
             Modifier les réglages
           </button>
           <button type="button" class="btn btn-secondary" id="btn-restart">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
             Recommencer avec un autre secret
           </button>
         </div>
@@ -271,15 +391,25 @@
 
     </main>
 
+    <footer class="app-footer">
+      <span>QR-Shroud — Traitement cryptographique 100% local dans votre navigateur</span>
+      <a href="reveal.html">Ouvrir le coffre-fort de déchiffrement</a>
+    </footer>
+
     <!-- Print Modal -->
-    <div class="modal-backdrop" id="print-modal" style="display: none;">
+    <div class="modal-backdrop" id="print-modal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="print-modal-title">
       <div class="modal-card">
         <div class="modal-header">
-          <h3>Options d'impression</h3>
-          <button type="button" class="modal-close" id="btn-close-print-modal">&times;</button>
+          <h3 id="print-modal-title">Options d'impression</h3>
+          <button type="button" class="modal-close" id="btn-close-print-modal" aria-label="Fermer les options d'impression">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
         </div>
         <div class="modal-body">
-          <p>Sélectionnez la mise en page selon votre papier :</p>
+          <p>Sélectionnez la mise en page selon votre support papier :</p>
           <div class="print-mode-options">
             <label class="print-opt-card active">
               <input type="radio" name="print-layout" value="separated" checked>
@@ -291,7 +421,7 @@
             <label class="print-opt-card">
               <input type="radio" name="print-layout" value="grid">
               <div class="print-opt-content">
-                <strong>Planche de découpe (Les 2 QR sur 1 seule feuille A4)</strong>
+                <strong>Planche de découpe (Plusieurs QR sur 1 feuille A4)</strong>
                 <p>Économique sur papier classique avec pointillés pour découper aux ciseaux.</p>
               </div>
             </label>
@@ -308,7 +438,7 @@
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" id="btn-cancel-print">Annuler</button>
           <button type="button" class="btn btn-primary" id="btn-exec-print">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
             Lancer l'impression
           </button>
         </div>
@@ -317,7 +447,6 @@
 
     <!-- Print Container (Hidden on screen, visible on @media print) -->
     <div id="print-container"></div>
-
 
   </div>
 

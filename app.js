@@ -66,6 +66,10 @@
 
     // Step 1
     secretTextInput: document.getElementById('secret-text-input'),
+    secretCharCount: document.getElementById('secret-char-count'),
+    secretErrorMsg: document.getElementById('secret-error-msg'),
+    qrVersionChip: document.getElementById('qr-version-chip'),
+    qrModulesChip: document.getElementById('qr-modules-chip'),
     destinationModePills: document.querySelectorAll('#destination-mode-pills .pill-btn'),
     btnDestWeb: document.getElementById('btn-dest-web'),
     btnDestText: document.getElementById('btn-dest-text'),
@@ -89,6 +93,8 @@
     simCanvasContainer: document.getElementById('sim-canvas-container'),
     simCanvas: document.getElementById('sim-canvas'),
     simDragHint: document.getElementById('sim-drag-hint'),
+    simStatusBadge: document.getElementById('sim-status-badge'),
+    simCoords: document.getElementById('sim-coords'),
     btnSimReset: document.getElementById('btn-sim-reset'),
     btnSimSnap: document.getElementById('btn-sim-snap'),
     btnSimAnimate: document.getElementById('btn-sim-animate'),
@@ -182,7 +188,15 @@
   // RENDER TARGET QR PREVIEW (STEP 1)
   // =========================================================================
   function updateTargetQRPreview() {
-    const text = dom.secretTextInput.value.trim() || "Secret";
+    const rawText = dom.secretTextInput.value.trim();
+    if (dom.secretCharCount) {
+      const len = dom.secretTextInput.value.length;
+      dom.secretCharCount.textContent = `${len} caractère${len > 1 ? 's' : ''}`;
+    }
+    if (rawText && dom.secretErrorMsg) {
+      dom.secretErrorMsg.classList.remove('visible');
+    }
+    const text = rawText || "Secret";
     state.text = text;
 
     const payload = getTargetPayload();
@@ -194,6 +208,8 @@
     state.targetQR.matrix = model.matrix;
     state.targetQR.G = model.G;
     state.targetQR.version = model.version;
+    if (dom.qrVersionChip) dom.qrVersionChip.textContent = `Version v${model.version}`;
+    if (dom.qrModulesChip) dom.qrModulesChip.textContent = `Matrice ${model.G}×${model.G}`;
 
     // Rendu sur le canvas d'aperçu de l'Étape 1
     const G = model.G;
@@ -275,8 +291,9 @@
     });
 
     dom.btnGotoStep2.addEventListener('click', () => {
-      if (!state.text.trim()) {
-        alert("Veuillez saisir votre texte secret.");
+      if (!dom.secretTextInput.value.trim()) {
+        if (dom.secretErrorMsg) dom.secretErrorMsg.classList.add('visible');
+        dom.secretTextInput.focus();
         return;
       }
       setStep(2);
@@ -348,6 +365,8 @@
     if (dom.btnStep2ModeScannable) {
       dom.btnStep2ModeScannable.addEventListener('click', () => {
         dom.btnStep2ModeScannable.classList.add('active');
+        dom.btnStep2ModeScannable.setAttribute('aria-pressed', 'true');
+        if (dom.btnStep2ModeOr) dom.btnStep2ModeOr.setAttribute('aria-pressed', 'false');
         if (dom.btnStep2ModeOr) dom.btnStep2ModeOr.classList.remove('active');
         state.shareMode = 'scannable';
       });
@@ -356,6 +375,8 @@
     if (dom.btnStep2ModeOr) {
       dom.btnStep2ModeOr.addEventListener('click', () => {
         dom.btnStep2ModeOr.classList.add('active');
+        dom.btnStep2ModeOr.setAttribute('aria-pressed', 'true');
+        if (dom.btnStep2ModeScannable) dom.btnStep2ModeScannable.setAttribute('aria-pressed', 'false');
         if (dom.btnStep2ModeScannable) dom.btnStep2ModeScannable.classList.remove('active');
         state.shareMode = 'or';
       });
@@ -537,8 +558,8 @@
 
       const header = document.createElement('div');
       header.className = 'share-card-header';
-      header.style.justifyContent = 'center';
-      header.innerHTML = `<strong>QR #${idx + 1}</strong>`;
+      header.innerHTML = `<strong>QR #${idx + 1}</strong><span class="share-tag">${idx + 1}/${N} · ${item.isScannable ? 'Clé' : 'Calque'}</span>`;
+      // header populated above
 
       const wrap = document.createElement('div');
       wrap.className = 'share-canvas-wrap';
@@ -546,6 +567,7 @@
       const thumb = document.createElement('canvas');
       thumb.width = 220;
       thumb.height = 220;
+      thumb.setAttribute('aria-label', item.label);
       const tCtx = thumb.getContext('2d');
       tCtx.imageSmoothingEnabled = false;
       tCtx.drawImage(item.canvas, 0, 0, 220, 220);
@@ -559,9 +581,10 @@
       btnDl.type = 'button';
       btnDl.className = 'btn btn-primary btn-sm';
       btnDl.style.width = '100%';
+      btnDl.setAttribute('aria-label', `Télécharger le QR code ${idx + 1} sur ${N} en PNG`);
       btnDl.innerHTML = `
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-        QR${idx + 1}
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        Télécharger PNG
       `;
       btnDl.addEventListener('click', () => {
         downloadCanvasImage(item.canvas, `QRCode_Part_${idx + 1}_sur_${N}.png`);
@@ -657,6 +680,19 @@
 
     const isAligned = (state.sim.offsetX === 0 && state.sim.offsetY === 0);
 
+    if (dom.simCanvasContainer) {
+      dom.simCanvasContainer.classList.toggle('aligned', isAligned);
+    }
+    if (dom.simStatusBadge) {
+      dom.simStatusBadge.classList.toggle('aligned', isAligned);
+      dom.simStatusBadge.textContent = isAligned ? 'Alignement parfait (100%)' : 'Calques décalés';
+    }
+    if (dom.simCoords) {
+      const fx = state.sim.offsetX >= 0 ? `+${state.sim.offsetX}` : `${state.sim.offsetX}`;
+      const fy = state.sim.offsetY >= 0 ? `+${state.sim.offsetY}` : `${state.sim.offsetY}`;
+      dom.simCoords.textContent = `dx: ${fx}px · dy: ${fy}px`;
+    }
+
     if (isAligned) {
       // -------------------------------------------------------------
       // ALIGNEMENT PARFAIT (0, 0) :
@@ -694,6 +730,13 @@
 
   function animateSuperposition() {
     if (state.sim.animating) return;
+
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      state.sim.offsetX = 0;
+      state.sim.offsetY = 0;
+      renderSimFrame();
+      return;
+    }
     state.sim.animating = true;
 
     state.sim.offsetX = -50;
@@ -730,6 +773,7 @@
     dom.btnDownloadZip.addEventListener('click', generateAndDownloadZip);
     dom.btnPrintDialog.addEventListener('click', () => {
       dom.printModal.style.display = 'flex';
+      if (dom.btnClosePrintModal) dom.btnClosePrintModal.focus();
     });
 
     dom.btnClosePrintModal.addEventListener('click', () => {
@@ -740,6 +784,21 @@
     });
 
     dom.btnExecPrint.addEventListener('click', executePrintProcess);
+
+    if (dom.printModal) {
+      dom.printModal.addEventListener('click', (e) => {
+        if (e.target === dom.printModal) {
+          dom.printModal.style.display = 'none';
+          if (dom.btnPrintDialog) dom.btnPrintDialog.focus();
+        }
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && dom.printModal.style.display === 'flex') {
+          dom.printModal.style.display = 'none';
+          if (dom.btnPrintDialog) dom.btnPrintDialog.focus();
+        }
+      });
+    }
 
     const printCards = document.querySelectorAll('.print-opt-card');
     document.querySelectorAll('input[name="print-layout"]').forEach(radio => {

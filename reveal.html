@@ -2,44 +2,103 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>QR-Shroud — Coffre-fort Numérique</title>
-  <meta name="description" content="QR-Shroud — Coffre-fort Numérique — Application interactive et démonstration en ligne.">
+  <meta name="description" content="QR-Shroud — Coffre-fort Numérique — Déchiffrement local par combinaison de clés QR.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="icon" type="image/png" href="./app-icon.png">
   <style>
     :root {
-      --bg: #090d16;
-      --card-bg: rgba(18, 24, 38, 0.85);
-      --card-border: rgba(255, 255, 255, 0.08);
-      --primary: #38bdf8;
-      --primary-hover: #0284c7;
-      --accent: #10b981;
-      --accent-glow: rgba(16, 185, 129, 0.25);
-      --text: #f1f5f9;
-      --text-muted: #94a3b8;
-      --danger: #ef4444;
+      --color-background: #090e1a;
+      --color-surface: #0f172a;
+      --color-card: #162033;
+      --color-card-hover: #1e293b;
+      --color-input: #0b1120;
+
+      --color-primary: #38bdf8;
+      --color-primary-hover: #0ea5e9;
+      --color-primary-soft: rgba(56, 189, 248, 0.14);
+      --color-primary-border: rgba(56, 189, 248, 0.4);
+      --color-on-primary: #061321;
+
+      --color-accent: #22c55e;
+      --color-accent-hover: #16a34a;
+      --color-accent-soft: rgba(34, 197, 94, 0.14);
+      --color-accent-border: rgba(34, 197, 94, 0.45);
+      --color-on-accent: #051b0e;
+
+      --color-danger: #ef4444;
+      --color-danger-soft: rgba(239, 68, 68, 0.12);
+
+      --color-foreground: #f8fafc;
+      --color-muted-foreground: #94a3b8;
+      --color-subtle-foreground: #cbd5e1;
+
+      --color-border: #2a374e;
+      --color-border-strong: #475569;
+      --color-ring: #38bdf8;
+
+      --font-sans: 'IBM Plex Sans', 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
       --radius: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     body {
-      background: radial-gradient(circle at 50% 0%, #172554 0%, var(--bg) 60%);
-      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      background-color: var(--color-background);
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.16), transparent 70%),
+        radial-gradient(ellipse 50% 30% at 85% 15%, rgba(34, 197, 94, 0.08), transparent 65%);
+      background-repeat: no-repeat;
+      color: var(--color-foreground);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 1.5rem 1rem 3rem 1rem;
+      padding: 1.75rem 1rem 3rem;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+    }
+
+    :where(button, a, input, [tabindex]):focus-visible {
+      outline: 2px solid var(--color-ring);
+      outline-offset: 3px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     .container {
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
@@ -51,47 +110,48 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.6rem;
     }
 
     .badge-app {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 0.35rem 0.85rem;
+      gap: 7px;
+      padding: 0.35rem 0.9rem;
       border-radius: 9999px;
-      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
       font-weight: 600;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      color: var(--primary);
+      background: var(--color-primary-soft);
+      border: 1px solid var(--color-primary-border);
+      color: var(--color-primary);
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
 
     h1 {
-      font-size: 1.6rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      background: linear-gradient(135deg, #ffffff 30%, #94a3b8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      font-size: clamp(1.5rem, 4vw, 1.85rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--color-foreground);
+      text-wrap: balance;
     }
 
     p.subtitle {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      line-height: 1.4;
+      font-size: 0.92rem;
+      color: var(--color-muted-foreground);
+      line-height: 1.5;
+      max-width: 46ch;
     }
 
-    /* Cards */
+    /* Card */
     .card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
       border-radius: var(--radius);
       padding: 1.5rem;
-      backdrop-filter: blur(12px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
       position: relative;
       overflow: hidden;
     }
@@ -99,26 +159,37 @@
     /* Status Banner */
     .status-banner {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 0.75rem;
       padding: 0.85rem 1rem;
-      border-radius: 12px;
+      border-radius: var(--radius-md);
       font-size: 0.88rem;
       font-weight: 500;
-      margin-bottom: 1rem;
-      animation: fadeIn 0.3s ease;
+      margin-bottom: 1.1rem;
+      animation: fadeIn 0.25s var(--ease-out);
+    }
+
+    .status-banner svg {
+      flex-shrink: 0;
+      margin-top: 2px;
     }
 
     .status-banner.success {
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      color: #34d399;
+      background: var(--color-accent-soft);
+      border: 1px solid var(--color-accent-border);
+      color: #4ade80;
     }
 
     .status-banner.info {
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: var(--color-primary-soft);
+      border: 1px solid var(--color-primary-border);
       color: #7dd3fc;
+    }
+
+    .status-banner.error {
+      background: var(--color-danger-soft);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
     }
 
     /* Progress bar */
@@ -132,13 +203,16 @@
     .progress-labels {
       display: flex;
       justify-content: space-between;
+      font-family: var(--font-mono);
       font-size: 0.82rem;
       font-weight: 600;
+      color: var(--color-subtle-foreground);
     }
 
     .progress-track {
       height: 10px;
-      background: rgba(255, 255, 255, 0.08);
+      background: var(--color-input);
+      border: 1px solid var(--color-border);
       border-radius: 9999px;
       overflow: hidden;
       position: relative;
@@ -146,92 +220,108 @@
 
     .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, var(--primary), var(--accent));
+      background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
       border-radius: 9999px;
-      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-      box-shadow: 0 0 12px var(--accent-glow);
+      transition: width 0.35s var(--ease-out);
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.35);
     }
 
     /* Slots Grid */
     .slots-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
       gap: 0.75rem;
       margin-bottom: 1.25rem;
     }
 
     .slot-item {
-      padding: 0.85rem 0.5rem;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px dashed rgba(255, 255, 255, 0.15);
+      padding: 0.9rem 0.6rem;
+      border-radius: var(--radius-md);
+      background: var(--color-input);
+      border: 1px dashed var(--color-border-strong);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.35rem;
+      gap: 0.4rem;
       text-align: center;
-      transition: all 0.2s ease;
+      transition: background-color 0.2s var(--ease-out), border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
     }
 
     .slot-item.unlocked {
-      background: rgba(16, 185, 129, 0.08);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      box-shadow: 0 0 15px rgba(16, 185, 129, 0.1);
+      background: var(--color-accent-soft);
+      border: 1px solid var(--color-accent-border);
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.14);
     }
 
     .slot-item .slot-icon {
-      font-size: 1.4rem;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      color: var(--color-muted-foreground);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slot-item.unlocked .slot-icon {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: var(--color-accent-border);
+      color: #4ade80;
     }
 
     .slot-item .slot-name {
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 700;
-      color: var(--text);
+      color: var(--color-foreground);
     }
 
     .slot-item .slot-state {
-      font-size: 0.68rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
       font-weight: 600;
-      color: var(--text-muted);
+      color: var(--color-muted-foreground);
     }
 
     .slot-item.unlocked .slot-state {
-      color: #34d399;
+      color: #4ade80;
     }
 
     /* Secret Revealed Box */
     .revealed-box {
       margin-top: 0.5rem;
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(6, 78, 59, 0.3));
-      border: 2px solid var(--accent);
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.16), rgba(6, 78, 59, 0.32));
+      border: 1.5px solid var(--color-accent);
       border-radius: var(--radius);
-      padding: 1.5rem;
-      box-shadow: 0 0 35px var(--accent-glow);
+      padding: 1.35rem;
+      box-shadow: 0 0 32px rgba(34, 197, 94, 0.2);
       display: flex;
       flex-direction: column;
       gap: 1rem;
-      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      animation: popIn 0.35s var(--ease-out);
     }
 
     .revealed-title {
       display: flex;
       align-items: center;
       gap: 0.5rem;
-      font-size: 0.88rem;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
       font-weight: 700;
-      color: #34d399;
+      color: #4ade80;
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
 
     .revealed-content {
-      background: rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      padding: 1.25rem;
-      font-size: 1.2rem;
-      font-weight: 700;
-      line-height: 1.5;
+      background: rgba(6, 10, 19, 0.7);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      font-size: 1.12rem;
+      font-weight: 600;
+      line-height: 1.55;
       color: #ffffff;
       white-space: pre-wrap;
       word-break: break-word;
@@ -244,48 +334,68 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 0.85rem 1.25rem;
-      border-radius: 12px;
+      min-height: 44px;
+      padding: 0.75rem 1.2rem;
+      border-radius: var(--radius-md);
+      font-family: inherit;
       font-size: 0.92rem;
       font-weight: 600;
-      border: none;
+      border: 1px solid transparent;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: background-color 0.18s var(--ease-out), border-color 0.18s var(--ease-out), transform 0.18s var(--ease-out), box-shadow 0.18s var(--ease-out);
       width: 100%;
       text-decoration: none;
     }
 
-    .btn-primary {
-      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
-      color: #031726;
-      font-weight: 700;
+    .btn:active {
+      transform: scale(0.99);
     }
 
-    .btn-primary:active {
-      transform: scale(0.98);
+    .btn-primary {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--color-primary-hover);
     }
 
     .btn-success {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #ffffff;
+      background: var(--color-accent);
+      color: var(--color-on-accent);
+      font-weight: 700;
+    }
+
+    .btn-success:hover {
+      background: var(--color-accent-hover);
     }
 
     .btn-secondary {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--color-surface);
+      color: var(--color-foreground);
+      border-color: var(--color-border);
     }
 
-    .btn-secondary:active {
-      background: rgba(255, 255, 255, 0.14);
+    .btn-secondary:hover {
+      background: var(--color-card-hover);
+      border-color: var(--color-border-strong);
     }
 
     .btn-danger-outline {
       background: transparent;
-      color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      font-size: 0.8rem;
-      padding: 0.5rem;
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+      font-size: 0.84rem;
+      min-height: 40px;
+      padding: 0.5rem 0.9rem;
+      width: auto;
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--color-danger-soft);
+      border-color: rgba(239, 68, 68, 0.6);
     }
 
     .action-group {
@@ -295,15 +405,68 @@
       margin-top: 1rem;
     }
 
+    .manual-box {
+      display: none;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-top: 0.25rem;
+      padding: 0.9rem;
+      background: var(--color-input);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+    }
+
+    .manual-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      color: var(--color-foreground);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+    }
+
+    .manual-input:focus {
+      border-color: var(--color-primary);
+    }
+
+    .vault-tip {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0.5rem;
+      text-align: left;
+      font-size: 0.8rem;
+      color: var(--color-muted-foreground);
+      margin-top: 0.35rem;
+      line-height: 1.45;
+    }
+
+    .vault-tip svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--color-primary);
+    }
+
+    .vault-reset-row {
+      margin-top: 1.35rem;
+      padding-top: 1.1rem;
+      border-top: 1px solid var(--color-border);
+      display: flex;
+      justify-content: flex-end;
+    }
+
     /* Camera Scanner Modal / Panel */
     #scanner-container {
       display: none;
       position: relative;
-      border-radius: 12px;
+      border-radius: var(--radius-md);
       overflow: hidden;
-      margin-top: 1rem;
+      margin-top: 0.25rem;
       background: #000;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid var(--color-border-strong);
     }
 
     #scanner-video {
@@ -315,7 +478,7 @@
 
     .scanner-overlay {
       position: absolute;
-      top: 0; left: 0; right: 0; bottom: 0;
+      inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -323,26 +486,31 @@
     }
 
     .scanner-target {
-      width: 160px;
-      height: 160px;
-      border: 2px solid var(--primary);
+      width: 164px;
+      height: 164px;
+      border: 2px solid var(--color-primary);
       border-radius: 16px;
-      box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0.55);
       position: relative;
     }
 
     /* Footer info */
     footer {
       text-align: center;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 1rem;
+      font-size: 0.8rem;
+      color: var(--color-muted-foreground);
+      margin-top: 0.5rem;
       line-height: 1.5;
     }
 
     footer a {
-      color: var(--primary);
+      color: var(--color-primary);
       text-decoration: none;
+      font-weight: 500;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
     }
 
     @keyframes fadeIn {
@@ -351,45 +519,50 @@
     }
 
     @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.92); }
-      70% { transform: scale(1.02); }
+      0% { opacity: 0; transform: scale(0.95); }
       100% { opacity: 1; transform: scale(1); }
     }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 1.15rem;
+      }
+
+      .slots-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
-<link rel="icon" type="image/png" href="./app-icon.png">
-<style>
-@media screen {
-  :root { --interface-accent: #4d657b; --interface-edge: color-mix(in srgb, var(--interface-accent) 58%, currentColor 42%); }
-  :where(h1, h2, h3) { text-wrap: balance; }
-  :where(button, input, select, textarea, a):focus-visible { outline: 2px solid var(--interface-edge); outline-offset: 3px; }
-  :where(.app-header) { box-shadow: inset 0 2px 0 var(--interface-edge); }
-  :where(.app-header) :where(h1), h1:where(.app-header) { letter-spacing: -.035em; line-height: 1.12; }
-  :where(.wizard-container) { border-color: color-mix(in srgb, var(--interface-accent) 45%, transparent); }
-  :where(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--interface-accent); }
-  ::selection { background: var(--interface-accent); color: white; }
-}</style>
 </head>
 <body>
   <div class="container">
-    
+
     <header>
       <div class="badge-app">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         QR-Shroud Vault
       </div>
       <h1 id="page-title">Coffre-fort Numérique</h1>
       <p class="subtitle" id="page-subtitle">Les données sont chiffrées et fragmentées. Combinez les QR codes pour déverrouiller le message.</p>
     </header>
 
-    <div class="card" id="vault-card">
-      <div id="status-container"></div>
+    <main class="card" id="vault-card">
+      <div id="status-container" aria-live="polite"></div>
 
       <div class="progress-box">
         <div class="progress-labels">
           <span id="progress-text">Progression : 0 / 4 clés</span>
           <span id="progress-percent">0%</span>
         </div>
-        <div class="progress-track">
+        <div class="progress-track" id="progress-track" role="progressbar" aria-label="Progression des clés collectées" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
           <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
         </div>
       </div>
@@ -401,12 +574,12 @@
       <!-- Secret Revealed Box (Hidden until 100%) -->
       <div class="revealed-box" id="revealed-box" style="display: none;">
         <div class="revealed-title">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
           Message Secret Déverrouillé
         </div>
         <div class="revealed-content" id="revealed-text"></div>
         <button type="button" class="btn btn-success" id="btn-copy">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
           Copier le message
         </button>
       </div>
@@ -414,41 +587,46 @@
       <!-- Action buttons -->
       <div class="action-group" id="actions-incomplete">
         <button type="button" class="btn btn-primary" id="btn-toggle-camera">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
           Scanner la clé suivante avec cet appareil
         </button>
 
         <div id="scanner-container">
           <video id="scanner-video" playsinline></video>
-          <div class="scanner-overlay">
+          <div class="scanner-overlay" aria-hidden="true">
             <div class="scanner-target"></div>
           </div>
         </div>
 
-        <button type="button" class="btn btn-secondary" id="btn-manual-input">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        <button type="button" class="btn btn-secondary" id="btn-manual-input" aria-expanded="false" aria-controls="manual-box">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
           Coller une clé manuellement
         </button>
 
-        <div id="manual-box" style="display:none; flex-direction:column; gap:0.5rem; margin-top:0.5rem;">
-          <input type="text" id="manual-key-input" placeholder="Collez l'URL ou le fragment de clé..." style="width:100%; padding:0.75rem; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background:rgba(0,0,0,0.4); color:#fff; font-size:0.85rem;">
+        <div id="manual-box" class="manual-box">
+          <label for="manual-key-input" class="sr-only">URL ou fragment de clé</label>
+          <input type="text" id="manual-key-input" class="manual-input" placeholder="Collez l'URL ou le fragment de clé...">
           <button type="button" class="btn btn-secondary" id="btn-submit-manual">Valider la clé</button>
         </div>
 
-        <p style="text-align:center; font-size:0.75rem; color:var(--text-muted); margin-top:0.5rem;">
-          📱 Astuce : Vous pouvez aussi simplement ouvrir l'appareil photo ordinaire de votre iPhone et flasher le QR code suivant.
+        <p class="vault-tip">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+          </svg>
+          <span>Astuce : vous pouvez aussi ouvrir l'appareil photo natif de votre smartphone et flasher le QR code suivant.</span>
         </p>
       </div>
 
-      <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end;">
+      <div class="vault-reset-row">
         <button type="button" class="btn btn-danger-outline" id="btn-reset-vault">
           Réinitialiser ce coffre
         </button>
       </div>
-    </div>
+    </main>
 
     <footer>
-      Propulsé par <a href="index.html">QR-Shroud</a> • Cryptographie Information-Theoretic (XOR One-Time Pad).
+      Propulsé par <a href="index.html">QR-Shroud</a> · Cryptographie Information-Theoretic (XOR One-Time Pad).
     </footer>
 
   </div>
@@ -456,6 +634,14 @@
   <script>
     (function() {
       'use strict';
+
+      // SVG Icons
+      const ICON_KEY = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>';
+      const ICON_LOCK = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+      const ICON_CHECK = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+      const ICON_INFO = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+      const ICON_CLOSE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+      const ICON_CAMERA = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
 
       // Base64URL Decoders
       function base64UrlToBytes(str) {
@@ -481,18 +667,6 @@
         }
         const decoder = new TextDecoder('utf-8');
         return decoder.decode(result);
-      }
-
-      // Base64URL Decoders & Encoders
-      function bytesToBase64Url(bytes) {
-        let binary = '';
-        for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-        return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      }
-
-      function utf8ToBase64Url(str) {
-        const encoder = new TextEncoder();
-        return bytesToBase64Url(encoder.encode(str));
       }
 
       // Hash parser
@@ -551,6 +725,7 @@
       const statusContainer = document.getElementById('status-container');
       const progressText = document.getElementById('progress-text');
       const progressPercent = document.getElementById('progress-percent');
+      const progressTrack = document.getElementById('progress-track');
       const progressFill = document.getElementById('progress-fill');
       const slotsGrid = document.getElementById('slots-grid');
       const revealedBox = document.getElementById('revealed-box');
@@ -565,6 +740,16 @@
       const manualBox = document.getElementById('manual-box');
       const manualKeyInput = document.getElementById('manual-key-input');
       const btnSubmitManual = document.getElementById('btn-submit-manual');
+
+      function showStatusBanner(type, messageHtml) {
+        const icon = type === 'success' ? ICON_CHECK : ICON_INFO;
+        statusContainer.innerHTML = `
+          <div class="status-banner ${type}" role="${type === 'error' ? 'alert' : 'status'}">
+            ${icon}
+            <span>${messageHtml}</span>
+          </div>
+        `;
+      }
 
       function renderUI() {
         // Direct Message Mode (from Target QR code scan)
@@ -583,7 +768,7 @@
           revealedText.textContent = secret;
           revealedBox.style.display = 'flex';
           actionsIncomplete.style.display = 'none';
-          document.getElementById('page-title').textContent = "Message Secret Révélé ✨";
+          document.getElementById('page-title').textContent = "Message Secret Révélé";
           document.getElementById('page-subtitle').textContent = "Authentification réussie par scan du QR Code cible.";
 
           const progressBox = document.querySelector('.progress-box');
@@ -591,12 +776,7 @@
           slotsGrid.style.display = 'none';
           if (btnResetVault && btnResetVault.parentElement) btnResetVault.parentElement.style.display = 'none';
 
-          statusContainer.innerHTML = `
-            <div class="status-banner success">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Secret déverrouillé avec succès !</strong> Aucune recherche web effectuée.</span>
-            </div>
-          `;
+          showStatusBanner('success', '<strong>Secret déverrouillé avec succès.</strong> Aucune recherche web effectuée.');
           return;
         }
 
@@ -607,29 +787,15 @@
         progressText.textContent = `Progression : ${collectedCount} / ${total} clés`;
         progressPercent.textContent = `${percent}%`;
         progressFill.style.width = `${percent}%`;
+        if (progressTrack) progressTrack.setAttribute('aria-valuenow', String(percent));
 
         // Notification banner
         if (justRegisteredIndex) {
-          statusContainer.innerHTML = `
-            <div class="status-banner success">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Clé #${justRegisteredIndex} ajoutée avec succès !</strong> ${collectedCount}/${total} clés collectées.</span>
-            </div>
-          `;
+          showStatusBanner('success', `<strong>Clé #${justRegisteredIndex} ajoutée avec succès.</strong> ${collectedCount}/${total} clés collectées.`);
         } else if (currentParams && currentParams.index && !currentParams.share) {
-          statusContainer.innerHTML = `
-            <div class="status-banner info">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-              <span><strong>Clé #${currentParams.index} / ${currentParams.total} détectée !</strong> Cette clé est incomplète. Superposez vos QR codes ou scannez les autres clés pour révéler le secret.</span>
-            </div>
-          `;
+          showStatusBanner('info', `<strong>Clé #${currentParams.index} / ${currentParams.total} détectée.</strong> Cette clé est incomplète. Superposez vos QR codes ou scannez les autres clés pour révéler le secret.`);
         } else if (collectedCount === 0) {
-          statusContainer.innerHTML = `
-            <div class="status-banner info">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-              <span>Scannez vos QR codes avec l'appareil photo pour commencer à remplir le coffre.</span>
-            </div>
-          `;
+          showStatusBanner('info', `Scannez vos QR codes avec l'appareil photo pour commencer à remplir le coffre.`);
         } else {
           statusContainer.innerHTML = '';
         }
@@ -641,9 +807,9 @@
           const slot = document.createElement('div');
           slot.className = 'slot-item ' + (isCollected ? 'unlocked' : '');
           slot.innerHTML = `
-            <div class="slot-icon">${isCollected ? '🔑' : '🔒'}</div>
+            <div class="slot-icon">${isCollected ? ICON_KEY : ICON_LOCK}</div>
             <div class="slot-name">Part #${i}</div>
-            <div class="slot-state">${isCollected ? 'Active ✓' : 'En attente'}</div>
+            <div class="slot-state">${isCollected ? 'Active' : 'En attente'}</div>
           `;
           slotsGrid.appendChild(slot);
         }
@@ -658,12 +824,12 @@
               revealedText.textContent = secret;
               revealedBox.style.display = 'flex';
               actionsIncomplete.style.display = 'none';
-              document.getElementById('page-subtitle').textContent = "Authentification réussie ! Le message a été entièrement reconstitué.";
+              document.getElementById('page-subtitle').textContent = "Authentification réussie : le message a été entièrement reconstitué.";
             } else {
-              alert("Erreur dans les fragments de clé.");
+              showStatusBanner('error', 'Erreur dans les fragments de clé.');
             }
           } catch (e) {
-            alert("Erreur de déchiffrement : " + e.message);
+            showStatusBanner('error', 'Erreur de déchiffrement : ' + e.message);
           }
         } else {
           revealedBox.style.display = 'none';
@@ -674,9 +840,9 @@
       // Copy text
       btnCopy.addEventListener('click', () => {
         navigator.clipboard.writeText(revealedText.textContent).then(() => {
-          btnCopy.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Message copié !`;
+          btnCopy.innerHTML = `${ICON_CHECK} Message copié`;
           setTimeout(() => {
-            btnCopy.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg> Copier le message`;
+            btnCopy.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg> Copier le message`;
           }, 2000);
         });
       });
@@ -692,7 +858,10 @@
 
       // Manual input
       btnManualInput.addEventListener('click', () => {
-        manualBox.style.display = (manualBox.style.display === 'none') ? 'flex' : 'none';
+        const isOpen = manualBox.style.display === 'flex';
+        manualBox.style.display = isOpen ? 'none' : 'flex';
+        btnManualInput.setAttribute('aria-expanded', String(!isOpen));
+        if (!isOpen) manualKeyInput.focus();
       });
 
       btnSubmitManual.addEventListener('click', () => {
@@ -716,11 +885,12 @@
               renderUI();
               manualKeyInput.value = '';
               manualBox.style.display = 'none';
+              btnManualInput.setAttribute('aria-expanded', 'false');
               return;
             }
           }
         } catch (e) {}
-        alert("Lien ou fragment de clé invalide.");
+        showStatusBanner('error', 'Lien ou fragment de clé invalide. Vérifiez la chaîne collée.');
       });
 
       // In-page camera scanner using BarcodeDetector if available
@@ -734,7 +904,7 @@
         }
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          alert("L'appareil photo n'est pas accessible directement dans ce navigateur. Utilisez l'appareil photo habituel de votre téléphone.");
+          showStatusBanner('info', "L'appareil photo n'est pas accessible directement dans ce navigateur. Utilisez l'appareil photo habituel de votre téléphone.");
           return;
         }
 
@@ -746,7 +916,7 @@
           scannerVideo.setAttribute('playsinline', 'true');
           scannerVideo.play();
           scannerContainer.style.display = 'block';
-          btnToggleCamera.innerHTML = `✕ Fermer la caméra`;
+          btnToggleCamera.innerHTML = `${ICON_CLOSE} Fermer la caméra`;
 
           if ('BarcodeDetector' in window) {
             const barcodeDetector = new BarcodeDetector({ formats: ['qr_code'] });
@@ -760,12 +930,11 @@
               } catch (err) {}
             }, 300);
           } else {
-            // Note for unsupported in-page BarcodeDetector
-            alert("Pour scanner, vous pouvez flasher directement le QR code avec l'appareil photo de votre smartphone !");
+            showStatusBanner('info', "Pour scanner, vous pouvez flasher directement le QR code avec l'appareil photo de votre smartphone.");
             stopCamera();
           }
         } catch (err) {
-          alert("Impossible d'accéder à la caméra : " + err.message);
+          showStatusBanner('error', "Impossible d'accéder à la caméra : " + err.message);
           stopCamera();
         }
       });
@@ -780,10 +949,7 @@
           scanInterval = null;
         }
         scannerContainer.style.display = 'none';
-        btnToggleCamera.innerHTML = `
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          Scanner la clé suivante avec cet appareil
-        `;
+        btnToggleCamera.innerHTML = `${ICON_CAMERA} Scanner la clé suivante avec cet appareil`;
       }
 
       function handleScannedUrl(urlStr) {
